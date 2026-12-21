@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Mappa ed elenco consultabile delle strutture private per anziani, disabili adulti e salute mentale autorizzate in Campania. Si cerca per nome, comune, gestore o qualsiasi altro dato con suggerimenti istantanei, si filtra per tipologia, area, provincia e accreditamento, e ogni struttura è un punto sulla mappa con nome al passaggio del mouse e scheda al clic. Stile minimale, nero su bianco caldo, con il colore riservato alle quattro aree, come una pagina di documentazione o un geoportale.">
 <link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="tao.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="tao.svg?v=202612211347" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=202612211347">
 </head>
 <body>
 <nav><div class="wrap"><a class="brand" href="index.html"><i></i>TAO<span>by Fragilia</span></a><a href="#mappa" aria-current="page">Mappa</a><a href="#elenco">Elenco</a><a href="note-legali.html">Note legali</a><span id="acct"></span></div></nav>
@@ -20,7 +20,7 @@
 .kpi div:first-child b{color:var(--accent)}
 </style>
 <header class="wrap">
-<div class="tao" aria-hidden="true"><i class="halo"></i><img src="tao.svg" alt="" width="78" height="90"><i class="shadow"></i></div>
+<div class="tao" aria-hidden="true"><i class="halo"></i><img src="tao.svg?v=202612211347" alt="" width="78" height="90"><i class="shadow"></i></div>
 <figure class="exergo"><blockquote id="exergo">La grande Via è piana e facile.</blockquote><figcaption>Tao Te Ching</figcaption></figure>
 <script>
 /* esergo: una citazione diversa a ogni visita, mai la stessa della volta prima */
@@ -242,14 +242,14 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 </section>
 <aside id="det" hidden aria-label="Scheda della struttura" aria-live="polite"></aside>
 </main>
-<script src="vendor/gsap.min.js"></script>
-<script src="vendor/Flip.min.js"></script>
-<script src="vendor/DrawSVGPlugin.min.js"></script>
+<script src="vendor/gsap.min.js?v=202612211347"></script>
+<script src="vendor/Flip.min.js?v=202612211347"></script>
+<script src="vendor/DrawSVGPlugin.min.js?v=202612211347"></script>
 <dialog id="login"><form method="dialog"><h2>Accedi</h2><p>Note e appuntamenti sono condivisi tra le persone abilitate. Ti mandiamo un link di accesso per email.</p>
 <label>Email<input type="email" required autocomplete="email" placeholder="nome@esempio.it"></label><p class="msg" aria-live="polite"></p>
 <div class="row end"><button type="submit" value="annulla" formnovalidate class="lnk">Annulla</button><button type="submit" class="btn">Inviami il link</button></div></form></dialog>
-<script src="app.js"></script>
-<script src="vendor/supabase.js"></script>
-<script src="collab.js"></script>
+<script src="app.js?v=202612211347"></script>
+<script src="vendor/supabase.js?v=202612211347"></script>
+<script src="collab.js?v=202612211347"></script>
 </body>
 </html>
