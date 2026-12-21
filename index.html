@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strutture private Campania</title>
+<meta name="claude:search" content="Mappa ed elenco consultabile delle strutture private per anziani, disabili adulti e salute mentale autorizzate in Campania. Si cerca per nome, comune, gestore o qualsiasi altro dato con suggerimenti istantanei, si filtra per tipologia, area, provincia e accreditamento, e ogni struttura è un punto sulla mappa con nome al passaggio del mouse e scheda al clic. Stile minimale, bianco e nero con un accento verde acqua, come una pagina di documentazione o un geoportale.">
+<link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="index.html"><i></i>Fragilia</a><a href="#mappa" aria-current="page">Mappa</a><a href="#elenco">Elenco</a><a href="note-legali.html">Note legali</a></div></nav>
+
+<style>
+.kpi{display:flex;flex-wrap:wrap;gap:10px 40px;margin:22px 0 26px}
+.kpi b{display:block;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--soft);font-size:14px}
+.kpi div:first-child b{color:var(--accent)}
+</style>
+<header class="wrap">
+<h1>Strutture private per anziani e disabili in Campania</h1>
+<p class="lead">Le strutture sociali a gestione privata autorizzate dagli Ambiti territoriali: case albergo, comunità, gruppi appartamento e centri diurni. Cerca per qualsiasi dato e trova ogni struttura sulla mappa.</p>
+<div class="kpi" aria-live="polite"><div><b id="k-n">733</b><span>strutture</span></div><div><b id="k-a">521</b><span>solo autorizzate, a retta privata</span></div><div><b id="k-c">212</b><span>accreditate</span></div><div><b id="k-p">12.791</b><span>posti</span></div></div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start;border-top:1px solid var(--line);padding-top:20px}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+#mappa{position:sticky;top:12px}
+@media(max-width:920px){#mappa{position:static}}
+#mapwrap{position:relative;background:var(--sea);border:1px solid var(--border);border-radius:8px;overflow:hidden;touch-action:none;aspect-ratio:1000/979;max-height:calc(100vh - 110px);margin-inline:auto}
+#map{width:100%;height:100%;display:block;cursor:grab;user-select:none}
+#map.drag{cursor:grabbing}
+.com{fill:var(--land);stroke:var(--border);stroke-width:.6;transition:fill .2s}
+.com:hover{fill:var(--tint)}
+.prv{fill:none;stroke:var(--soft);stroke-width:1.2;opacity:.55;pointer-events:none}
+.plab{font-size:20px;font-weight:700;fill:var(--soft);opacity:.5;pointer-events:none;transition:opacity .3s}
+.clab{font-size:4px;font-weight:600;fill:var(--soft);pointer-events:none;opacity:0;transition:opacity .3s}
+#map.close .clab{opacity:.9}#map.close .plab{opacity:0}
+.pin{stroke:var(--bg);cursor:pointer;transform-box:fill-box;transform-origin:center;transition:transform .18s ease,opacity .3s}
+.pin:hover{transform:scale(1.7)}
+.pin.sel{stroke:var(--ink);transform:scale(1.9)}
+.pin.off{opacity:0;pointer-events:none}
+.ctrl{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.ctrl button{width:40px;height:40px;border-radius:6px;border:1px solid var(--border);background:var(--bg);font-size:20px;font-weight:600;cursor:pointer;transition:background .15s}
+.ctrl button:hover{background:var(--tint)}
+#tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 10px;font-size:13px;line-height:1.35;max-width:260px;box-shadow:0 6px 20px rgb(0 0 0/.08);opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}
+#tip b{display:block;font-size:14px;font-weight:700}
+#tip span{color:var(--soft)}
+#pop{position:absolute;left:12px;bottom:12px;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;box-shadow:0 10px 30px rgb(0 0 0/.1);transform-origin:bottom left;transition:opacity .18s,transform .18s}
+#pop[hidden]{display:block;opacity:0;transform:scale(.96) translateY(6px);pointer-events:none}
+#pop .x{position:absolute;right:6px;top:6px;width:36px;height:36px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--soft)}
+#pop .nm{padding-right:28px}
+.mapnote{font-size:13px;color:var(--soft);margin:8px 2px 0}
+dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:10px 0 0;font-size:14px}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+</style>
+<main class="wrap">
+<section id="mappa" aria-label="Mappa">
+<div id="mapwrap">
+<svg id="map" viewBox="0 0 1000 979" role="img" aria-label="Mappa della Campania con le strutture"><g id="vp"><g id="gcom"></g><g id="gprv"></g><g id="glab"></g><g id="gpin"></g></g></svg>
+<div class="ctrl"><button type="button" id="zin" aria-label="Ingrandisci">+</button><button type="button" id="zout" aria-label="Riduci">−</button><button type="button" id="zfit" aria-label="Mostra tutta la regione" style="font-size:14px">↺</button></div>
+<div id="tip" role="tooltip"></div>
+<div id="pop" hidden aria-live="polite"></div>
+</div>
+<p class="mapnote">Passa sui punti per il nome, clicca per la scheda. I cerchi sono residenze, i quadrati centri diurni; il punto indica il comune, non l'indirizzo esatto.</p>
+</section>
+
+<style>
+#elenco{padding-bottom:48px}
+.sbox{position:relative}
+#q{width:100%;height:50px;border:1.5px solid var(--rule);border-radius:6px;padding:0 14px 0 42px;background:var(--bg);font-size:16px;font-weight:500;transition:box-shadow .2s}
+#q:focus{outline:0;box-shadow:0 0 0 3px var(--mark)}
+.sbox svg{position:absolute;left:14px;top:16px;width:18px;height:18px;stroke:var(--soft);fill:none;stroke-width:2}
+#sug{position:absolute;z-index:5;left:0;right:0;top:54px;margin:0;padding:6px 0;list-style:none;background:var(--bg);border:1px solid var(--border);border-radius:6px;box-shadow:0 12px 30px rgb(0 0 0/.1);max-height:360px;overflow:auto;animation:rise .15s ease both}
+#sug[hidden]{display:none}
+#sug li{padding:8px 14px;cursor:pointer;display:flex;gap:10px;align-items:baseline}
+#sug li small{color:var(--soft);margin-left:auto;font-size:12px;white-space:nowrap}
+#sug li[aria-selected=true],#sug li:hover{background:var(--tint)}
+#sug .h{font-size:12px;font-weight:700;color:var(--soft);padding:8px 14px 2px;cursor:default;background:none}
+mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:flex;align-items:center;gap:8px;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-size:14px;font-weight:600;transition:opacity .2s,border-color .2s}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip[aria-pressed=true]{border-color:var(--rule)}
+.chip[aria-pressed=false]{opacity:.4}
+.filt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.filt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.filt label{font-size:13px;color:var(--soft);display:flex;flex-direction:column;gap:4px;font-weight:600}
+.filt select,.filt input{height:44px;border:1px solid var(--border);border-radius:6px;padding:0 10px;background:var(--bg);font-size:16px;font-weight:500;width:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:18px 0 6px;border-bottom:1px solid var(--rule);padding-bottom:10px}
+.bar .n{font-weight:700;margin-right:auto}
+.lnk{background:none;border:0;padding:8px 0;color:var(--accent);font-weight:700;cursor:pointer;font-size:14px}
+.bar select{border:0;background:none;font-weight:700;color:var(--accent);font-size:14px;cursor:pointer}
+#list{list-style:none;margin:0;padding:0}
+#list li{border-bottom:1px solid var(--line);padding:12px 6px;cursor:pointer;transition:background .15s}
+#list li:hover{background:var(--tint)}
+#list li.sel{background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
+.nm{font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.meta{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px}
+.meta i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--border)}
+.tag.p{background:var(--mark);border-color:transparent;color:var(--ink)}
+.ct{font-size:14px;margin-top:4px;overflow-wrap:anywhere}
+.ct a{font-weight:600}
+#more{width:100%;margin-top:14px;min-height:44px;border:1px solid var(--border);border-radius:6px;background:var(--bg);font-weight:700;cursor:pointer}
+#more:hover{background:var(--tint)}
+.empty{color:var(--soft);padding:24px 6px}
+.src{font-size:13px;color:var(--soft);margin-top:28px}
+.src a{color:inherit}
+</style>
+<section id="elenco" aria-label="Elenco">
+<div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<input id="q" type="search" placeholder="Cerca struttura, comune, gestore, telefono…" aria-label="Cerca in tutti i campi" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off">
+<ul id="sug" role="listbox" hidden></ul></div>
+<div class="chips" id="areas"></div>
+<div class="filt">
+<label>Tipologia<select id="f-t"></select></label>
+<label>Forma<select id="f-f"></select></label>
+<label>Accreditamento<select id="f-c"></select></label>
+<label>Provincia<select id="f-p"></select></label>
+<label>Comune<select id="f-m"></select></label>
+<label>Posti almeno<input id="f-k" type="number" min="0" inputmode="numeric" placeholder="0"></label>
+</div>
+<div class="bar"><span class="n" id="count">Caricamento…</span>
+<select id="f-s" aria-label="Ordina"><option value="">Ordine regionale</option><option value="n">Per nome</option><option value="m">Per comune</option><option value="k">Per posti</option></select>
+<button type="button" class="lnk" id="copy">Copia risultati</button><button type="button" class="lnk" id="reset">Azzera</button></div>
+<ul id="list"></ul>
+<button type="button" id="more" hidden></button>
+<p class="src">Fonte: Regione Campania, <a href="https://www.regione.campania.it/aree-tematiche/politiche-sociali/servizi-residenziali-semi-residenziali">elenchi dei servizi residenziali e semiresidenziali autorizzati o accreditati dagli Ambiti territoriali</a>, dati al 28/02/2026. Confini comunali: <a href="https://github.com/openpolis/geojson-italy">openpolis</a>. Escluse le strutture a gestione pubblica diretta, le RSA e i centri diurni sociosanitari autorizzati dalle ASL. <a href="note-legali.html">Note legali e privacy</a>.</p>
+</section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
