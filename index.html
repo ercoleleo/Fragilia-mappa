@@ -7,8 +7,8 @@
 <meta name="claude:search" content="Mappa ed elenco consultabile delle strutture private per anziani, disabili adulti e salute mentale autorizzate in Campania. Si cerca per nome, comune, gestore o qualsiasi altro dato con suggerimenti istantanei, si filtra per tipologia, area, provincia e accreditamento, e ogni struttura è un punto sulla mappa con nome al passaggio del mouse e scheda al clic. Stile minimale, nero su bianco caldo, con il colore riservato alle quattro aree, come una pagina di documentazione o un geoportale.">
 <link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="icon" href="tao.svg?v=202612211354" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=202612211354">
+<link rel="icon" href="tao.svg?v=202612211409" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=202612211409">
 </head>
 <body>
 <nav><div class="wrap"><a class="brand" href="index.html"><i></i>TAO<span>by Fragilia</span></a><a href="#mappa" aria-current="page">Mappa</a><a href="#elenco">Elenco</a><a href="note-legali.html">Note legali</a><span id="acct"></span></div></nav>
@@ -20,7 +20,7 @@
 .kpi div:first-child b{color:var(--accent)}
 </style>
 <header class="wrap">
-<div class="tao" aria-hidden="true"><div class="say"><span class="txt"></span><i class="d1"></i><i class="d2"></i></div><i class="halo"></i><img src="tao.svg?v=202612211354" alt="" width="78" height="90"><i class="shadow"></i></div>
+<div class="tao" aria-hidden="true"><div class="say"><span class="txt"></span><i class="d1"></i><i class="d2"></i></div><i class="halo"></i><img src="tao.svg?v=202612211409" alt="" width="78" height="90"><i class="shadow"></i></div>
 <script>
 /* la mascotte pensa: al passaggio (o al tocco) compare la nuvoletta e il testo si scrive lettera per lettera */
 {const tao = document.querySelector(".tao"), txt = tao.querySelector(".txt"), say = "(Futtitinni...)";
@@ -43,8 +43,8 @@
  document.getElementById("exergo").textContent = Q[i]; try { localStorage.setItem("exergo", i); } catch {}}
 </script>
 <h1>Strutture private per anziani e disabili in Campania</h1>
-<p class="lead">Le strutture sociali a gestione privata autorizzate dagli Ambiti territoriali: case albergo, comunità, gruppi appartamento e centri diurni. Cerca per qualsiasi dato e trova ogni struttura sulla mappa.</p>
-<div class="kpi" aria-live="polite"><div><b id="k-n">733</b><span>strutture</span></div><div><b id="k-a">521</b><span>solo autorizzate, a retta privata</span></div><div><b id="k-c">212</b><span>accreditate</span></div><div><b id="k-p">12.791</b><span>posti</span></div></div>
+<p class="lead">Le strutture private per anziani e disabili: quelle sociali autorizzate dagli Ambiti territoriali (case albergo, comunità, gruppi appartamento, centri diurni) e le RSA accreditate con il servizio sanitario. Cerca per qualsiasi dato e trova ogni struttura sulla mappa.</p>
+<div class="kpi" aria-live="polite"><div><b id="k-n">789</b><span>strutture</span></div><div><b id="k-a">521</b><span>solo autorizzate, a retta privata</span></div><div><b id="k-c">259</b><span>accreditate</span></div><div><b id="k-p">14.759</b><span>posti</span></div></div>
 <section id="next" hidden aria-label="Prossimi appuntamenti"></section>
 </header>
 
@@ -67,6 +67,10 @@ main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;a
 .pin:hover{scale:1.7}
 .pin.hot{scale:2.2}
 .pin.sel{stroke:var(--ink);stroke-width:1.5;scale:1.9}
+.pin.san{stroke-width:1.2}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-4px 0 14px;font-size:13px;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.lg{width:9px;height:9px;background:var(--soft);display:inline-block}.lg.c{border-radius:50%}.lg.q{border-radius:2px}.lg.d{width:8px;height:8px;transform:rotate(45deg);margin:0 1px}
 .pin.off{scale:0;opacity:0;pointer-events:none;transition-timing-function:cubic-bezier(.5,0,.75,0),ease}
 #map.hl .pin:not(.hot):not(.sel):not(.off),#map[data-f] .pin:not(.off){opacity:.15}
 #map[data-f="0"] .pin.a0:not(.off),#map[data-f="1"] .pin.a1:not(.off),#map[data-f="2"] .pin.a2:not(.off),#map[data-f="3"] .pin.a3:not(.off){opacity:1}
@@ -207,6 +211,7 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 .chip[aria-pressed=true]{border-color:var(--rule)}
 .chip[aria-pressed=false]{opacity:.4}
 .filt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(min-width:1180px){.filt{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:520px){.filt{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .filt label{font-size:13px;color:var(--soft);display:flex;flex-direction:column;gap:4px;font-weight:600}
 .filt select,.filt input{height:44px;border:1px solid var(--border);border-radius:6px;padding:0 10px;background:var(--bg);font-size:16px;font-weight:500;width:100%}
@@ -236,10 +241,12 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 <input id="q" type="search" placeholder="Cerca struttura, comune, gestore, telefono…" aria-label="Cerca in tutti i campi" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocomplete="off">
 <ul id="sug" role="listbox" hidden></ul></div>
 <div class="chips" id="areas"></div>
+<p class="legend" aria-hidden="true"><span><i class="lg c"></i>residenziale</span><span><i class="lg q"></i>diurno</span><span><i class="lg d"></i>RSA e centri sanitari accreditati</span></p>
 <div class="filt">
 <label>Tipologia<select id="f-t"></select></label>
 <label>Forma<select id="f-f"></select></label>
 <label>Accreditamento<select id="f-c"></select></label>
+<label>Rete<select id="f-l"><option value="">Tutte</option><option value="o">Sociale</option><option value="s">Sanitaria (RSA)</option></select></label>
 <label>Provincia<select id="f-p"></select></label>
 <label>Comune<select id="f-m"></select></label>
 <label>Posti almeno<input id="f-k" type="number" min="0" inputmode="numeric" placeholder="0"></label>
@@ -250,18 +257,18 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 <button type="button" class="lnk" id="copy" title="Copia i risultati negli appunti">Copia</button><button type="button" class="lnk" id="reset">Azzera</button></div>
 <ul id="list"></ul>
 <button type="button" id="more" hidden></button>
-<p class="src">Fonte: Regione Campania, <a href="https://www.regione.campania.it/aree-tematiche/politiche-sociali/servizi-residenziali-semi-residenziali">elenchi dei servizi residenziali e semiresidenziali autorizzati o accreditati dagli Ambiti territoriali</a>, dati al 28/02/2026. Confini comunali: <a href="https://github.com/openpolis/geojson-italy">openpolis</a>. Escluse le strutture a gestione pubblica diretta, le RSA e i centri diurni sociosanitari autorizzati dalle ASL. <a href="note-legali.html">Note legali e privacy</a>.</p>
+<p class="src">Fonte: Regione Campania, <a href="https://www.regione.campania.it/aree-tematiche/politiche-sociali/servizi-residenziali-semi-residenziali">elenchi dei servizi residenziali e semiresidenziali autorizzati o accreditati dagli Ambiti territoriali</a>, dati al 28/02/2026. Confini comunali: <a href="https://github.com/openpolis/geojson-italy">openpolis</a>. RSA: Regione Campania, elenco delle strutture sanitarie private accreditate (RSA anziani e disabili, con i relativi centri diurni). Escluse le strutture gestite direttamente da Comuni ed enti pubblici. Le posizioni sono indicative, al centro del comune. <a href="note-legali.html">Note legali e privacy</a>.</p>
 </section>
 <aside id="det" hidden aria-label="Scheda della struttura" aria-live="polite"></aside>
 </main>
-<script src="vendor/gsap.min.js?v=202612211354"></script>
-<script src="vendor/Flip.min.js?v=202612211354"></script>
-<script src="vendor/DrawSVGPlugin.min.js?v=202612211354"></script>
+<script src="vendor/gsap.min.js?v=202612211409"></script>
+<script src="vendor/Flip.min.js?v=202612211409"></script>
+<script src="vendor/DrawSVGPlugin.min.js?v=202612211409"></script>
 <dialog id="login"><form method="dialog"><h2>Accedi</h2><p>Note e appuntamenti sono condivisi tra le persone abilitate. Ti mandiamo un link di accesso per email.</p>
 <label>Email<input type="email" required autocomplete="email" placeholder="nome@esempio.it"></label><p class="msg" aria-live="polite"></p>
 <div class="row end"><button type="submit" value="annulla" formnovalidate class="lnk">Annulla</button><button type="submit" class="btn">Inviami il link</button></div></form></dialog>
-<script src="app.js?v=202612211354"></script>
-<script src="vendor/supabase.js?v=202612211354"></script>
-<script src="collab.js?v=202612211354"></script>
+<script src="app.js?v=202612211409"></script>
+<script src="vendor/supabase.js?v=202612211409"></script>
+<script src="collab.js?v=202612211409"></script>
 </body>
 </html>

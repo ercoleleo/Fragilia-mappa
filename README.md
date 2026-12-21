@@ -17,7 +17,9 @@ della Regione Campania (dati al 28/02/2026).
 | `vendor/` | [GSAP](https://gsap.com) 3.15.1 con i plugin Flip e DrawSVG, per le animazioni (licenza GreenSock, gratuita), ospitato qui come il carattere |
 | `fonts/` | Carattere Inter (SIL Open Font License), ospitato qui per non chiamare Google |
 | `dati/strutture_campania.xlsx` | Lo stesso elenco in foglio di calcolo, con riepilogo e note |
-| `dati/fonti/` | I PDF originali pubblicati dalla Regione |
+| `dati/fonti/` | I PDF originali pubblicati dalla Regione e l'elenco delle RSA private accreditate (`Strutture-Private-Accreditate.csv`) |
+| `scripts/sanitarie.js`, `scripts/dirette.js` | Aggiungono a `strutture.json` le RSA accreditate (rete sanitaria) e le strutture a gestione diretta di titolari privati; si possono rieseguire |
+| `scripts/versione.py` | Aggiorna la versione dei file nelle pagine, da eseguire prima di pubblicare |
 
 ## Fonti
 

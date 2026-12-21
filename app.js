@@ -50,12 +50,12 @@ function apply(fit = true, intro = false) {
   words = fold($("q").value).trim().split(/\s+/).filter(Boolean);
   const p = val("f-p");
   opts("f-m", uniq("m", p ? S.filter(r => r.p === p) : S), "Tutti");
-  const F = {t: val("f-t"), f: val("f-f"), c: val("f-c"), p, m: val("f-m"), k: +val("f-k") || 0};
+  const F = {t: val("f-t"), f: val("f-f"), c: val("f-c"), l: val("f-l"), p, m: val("f-m"), k: +val("f-k") || 0};
   res = [];
   const flip = []; // punti che compaiono o spariscono
   S.forEach((r, i) => {
     const ok = on.has(r.a) && (!F.t || r.t === F.t) && (!F.f || r.f === F.f) && (!F.c || r.c === F.c) && (!F.p || r.p === F.p)
-      && (!F.m || r.m === F.m) && (!F.k || r.k >= F.k) && words.every(w => r._s.includes(w)) && (!hooks.filter || hooks.filter(r));
+      && (!F.l || (r.L === "s") === (F.l === "s")) && (!F.m || r.m === F.m) && (!F.k || r.k >= F.k) && words.every(w => r._s.includes(w)) && (!hooks.filter || hooks.filter(r));
     if (r._el.classList.contains("off") === ok) flip.push(i);
     if (ok) res.push(i);
   });
@@ -67,7 +67,7 @@ function apply(fit = true, intro = false) {
   if (s === "k") res.sort((a, b) => (S[b].k || 0) - (S[a].k || 0));
   shown = PAGE;
   const sa = res.filter(i => S[i].c === "Solo autorizzata").length, ms = intro ? 1400 : 400;
-  count("k-n", res.length, ms); count("k-a", sa, ms); count("k-c", res.length - sa, ms); count("k-p", res.reduce((t, i) => t + (S[i].k || 0), 0), ms);
+  count("k-n", res.length, ms); count("k-a", sa, ms); count("k-c", res.filter(i => S[i].c === "Accreditata").length, ms); count("k-p", res.reduce((t, i) => t + (S[i].k || 0), 0), ms);
   $("count").textContent = res.length === 1 ? "1 struttura" : fmt(res.length) + " strutture";
   hotPin(-1);
   draw(true, intro);
@@ -373,17 +373,19 @@ function ripple(i) {
 // la scheda prende il posto dell'elenco (che resta dov'era, sotto); sul telefono sale dal basso
 function detail(i) {
   const r = S[i], ai = AREAS.indexOf(r.a), pos = res.indexOf(i);
-  const tel = r.tel ? r.tel.replace(/[^\d+]/g, "") : "";
+  const tel = r.tel ? r.tel.replace(/[^\d+]/g, "") : "", san = r.L === "s";
   const rows = [["Indirizzo", [r.ind, r.cap, r.m, r.p].filter(Boolean).join(", ")], ["Email", r.em], ["Gestore", [r.g, r.gj].filter(Boolean).join(" · ")],
-    ["P.IVA / C.F.", r.iva], ["PEC gestore", r.pec], ["Ambito", r.amb], ["Provvedimento", r.dp], ["Scheda SIS", r.sis]].filter(x => x[1]);
+    ["P.IVA / C.F.", r.iva], ["PEC gestore", r.pec], [san ? "ASL e distretto" : "Ambito", r.amb], ["Provvedimento", r.dp], ["Scheda SIS", san ? "" : r.sis],
+    ["Fonte", san ? "Regione Campania, strutture sanitarie private accreditate (RSA). L'elenco non riporta telefono ed email." : r.L === "d" ? "Regione Campania, elenchi al 28/02/2026: struttura gestita direttamente dal titolare privato; il titolo (autorizzata o accreditata) non è indicato." : ""]].filter(x => x[1]);
+  const find = `https://www.google.com/search?q=${encodeURIComponent(`${r.n} ${r.m} telefono`)}`;
   const near = S.map((s, j) => [j, Math.hypot(s.x - r.x, s.y - r.y)]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 5);
-  const auth = r.c === "Solo autorizzata";
+  const auth = r.c === "Solo autorizzata", unk = r.c === "Non indicato";
   return `<div class="dh"><button type="button" class="back">← Elenco</button>${pos >= 0 && res.length > 1 ? `<span class="nav"><button type="button" class="prev" aria-label="Struttura precedente">‹</button><span>${fmt(pos + 1)} di ${fmt(res.length)}</span><button type="button" class="next" aria-label="Struttura successiva">›</button></span>` : ""}<button type="button" class="x" aria-label="Chiudi scheda">×</button></div>
 <div class="dk"><i style="background:${ACOL[ai]}"></i>${ALAB[ai]} · ${esc(r.t)}</div>
 <h2 class="dn">${esc(r.n)}</h2>
 <p class="dm">${esc(r.m)} (${esc(PN[r.p] || r.p)})</p>
-<div class="facts"><div><b>${r.k || "–"}</b><span>posti</span></div><div><b>${esc(r.f)}</b><span>forma</span></div><div><b>${auth ? "Autorizzata" : "Accreditata"}</b><span>${auth ? "solo autorizzata, retta privata" : "titolo"}</span></div></div>
-${tel || r.em ? `<div class="acts">${tel ? `<a class="btn" href="tel:${esc(tel)}">Chiama ${esc(r.tel)}</a>` : ""}${r.em ? `<a class="btn alt" href="mailto:${esc(r.em)}">Scrivi una email</a>` : ""}</div>` : ""}
+<div class="facts"><div><b>${r.k || "–"}</b><span>posti</span></div><div><b>${esc(r.f)}</b><span>forma</span></div><div><b>${unk ? "Non indicato" : auth ? "Autorizzata" : "Accreditata"}</b><span>${auth ? "solo autorizzata, retta privata" : san ? "con il servizio sanitario" : "titolo"}</span></div></div>
+<div class="acts">${tel ? `<a class="btn" href="tel:${esc(tel)}">Chiama ${esc(r.tel)}</a>` : ""}${r.em ? `<a class="btn alt" href="mailto:${esc(r.em)}">Scrivi una email</a>` : ""}${!tel ? `<a class="btn alt" href="${esc(find)}" target="_blank" rel="noopener">Cerca i contatti ↗</a>` : ""}</div>
 <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${k === "Email" ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</dd>`).join("")}</dl>
 <div class="cx" data-sis="${esc(r.sis)}"></div>
 <div class="nearw"><h3>Nei dintorni</h3><ul class="near">${near.map(([j, d]) => { const s = S[j], a = AREAS.indexOf(s.a); return `<li data-i="${j}"><i style="background:${ACOL[a]}"></i><span class="nn">${esc(s.n)}</span><small>${d < .5 ? "stesso comune" : esc(s.m)}</small></li>`; }).join("")}</ul></div>`;
@@ -458,7 +460,7 @@ $("sug").addEventListener("pointerdown", e => { const li = e.target.closest("[da
 $("sug").addEventListener("pointerover", e => { const li = e.target.closest("[role=option]"); if (li) hbar(li, true); });
 $("sug").addEventListener("pointerleave", () => hbar(act >= 0 ? $("sg" + act) : null, true));
 document.addEventListener("pointerdown", e => { if (!e.target.closest(".sbox")) closeSug(); });
-["f-t", "f-f", "f-c", "f-p", "f-m", "f-s"].forEach(id => $(id).addEventListener("change", () => apply(id !== "f-s")));
+["f-t", "f-f", "f-c", "f-l", "f-p", "f-m", "f-s"].forEach(id => $(id).addEventListener("change", () => apply(id !== "f-s")));
 $("f-k").addEventListener("input", () => apply());
 // passando su un'area, la mappa mette in evidenza i suoi punti
 const preview = b => { if (b && on.has(AREAS[+b.dataset.a])) svg.dataset.f = b.dataset.a; else delete svg.dataset.f; };
@@ -469,7 +471,7 @@ $("list").addEventListener("click", e => { const li = e.target.closest("li[data-
 $("list").addEventListener("pointerover", e => { if (e.pointerType === "mouse") { const li = e.target.closest("li[data-i]"); hotPin(li ? +li.dataset.i : -1); } });
 $("list").addEventListener("pointerleave", () => hotPin(-1));
 $("more").onclick = () => { shown += PAGE; draw(false); };
-$("reset").onclick = () => { ["q", "f-t", "f-f", "f-c", "f-p", "f-m", "f-k", "f-s"].forEach(id => $(id).value = ""); AREAS.forEach(a => on.add(a)); document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", "true")); unselect(); apply(); };
+$("reset").onclick = () => { ["q", "f-t", "f-f", "f-c", "f-l", "f-p", "f-m", "f-k", "f-s"].forEach(id => $(id).value = ""); AREAS.forEach(a => on.add(a)); document.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", "true")); unselect(); apply(); };
 const COLS = [["Nome", "n"], ["Tipologia", "t"], ["Area", "a"], ["Forma", "f"], ["Titolo", "c"], ["Comune", "m"], ["Prov", "p"], ["Posti", "k"], ["Telefono", "tel"], ["Email", "em"], ["Gestore", "g"], ["Indirizzo", "ind"], ["P.IVA", "iva"], ["PEC", "pec"], ["Ambito", "amb"], ["Scheda SIS", "sis"]];
 $("copy").onclick = async () => {
   const txt = [COLS.map(c => c[0]).join("\t"), ...res.map(i => COLS.map(c => String(S[i][c[1]] ?? "")).join("\t"))].join("\n");
@@ -490,10 +492,11 @@ Promise.all(["campania.json", "strutture.json"].map(u => fetch(u).then(r => { if
   S.forEach((r, i) => {
     r._s = fold(Object.values(r).join(" ")); r._n = fold(r.n);
     comCount.set(r.m, (comCount.get(r.m) || 0) + 1);
-    const ai = AREAS.indexOf(r.a), e = document.createElementNS(NS, r.f === "Diurno" ? "rect" : "circle");
-    if (r.f === "Diurno") { e.setAttribute("x", r.x - 5); e.setAttribute("y", r.y - 5); e.setAttribute("width", 10); e.setAttribute("height", 10); e.setAttribute("rx", 1.5); }
+    const ai = AREAS.indexOf(r.a), e = document.createElementNS(NS, r.L === "s" ? "polygon" : r.f === "Diurno" ? "rect" : "circle");
+    if (r.L === "s") e.setAttribute("points", `${r.x},${r.y - 6.5} ${r.x + 6.5},${r.y} ${r.x},${r.y + 6.5} ${r.x - 6.5},${r.y}`);
+    else if (r.f === "Diurno") { e.setAttribute("x", r.x - 5); e.setAttribute("y", r.y - 5); e.setAttribute("width", 10); e.setAttribute("height", 10); e.setAttribute("rx", 1.5); }
     else { e.setAttribute("cx", r.x); e.setAttribute("cy", r.y); e.setAttribute("r", 5); }
-    e.setAttribute("class", "pin off a" + ai); e.setAttribute("fill", ACOL[ai]); e.dataset.i = i;
+    e.setAttribute("class", "pin off a" + ai + (r.L === "s" ? " san" : "")); e.setAttribute("fill", ACOL[ai]); e.dataset.i = i;
     gpin.appendChild(e); r._el = e;
   });
   ["t", "f", "c"].forEach(k => opts("f-" + k, uniq(k), "Tutte"));
