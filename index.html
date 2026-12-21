@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Strutture private Campania</title>
+<title>TAO by Fragilia</title>
 <meta name="claude:search" content="Mappa ed elenco consultabile delle strutture private per anziani, disabili adulti e salute mentale autorizzate in Campania. Si cerca per nome, comune, gestore o qualsiasi altro dato con suggerimenti istantanei, si filtra per tipologia, area, provincia e accreditamento, e ogni struttura è un punto sulla mappa con nome al passaggio del mouse e scheda al clic. Stile minimale, nero su bianco caldo, con il colore riservato alle quattro aree, come una pagina di documentazione o un geoportale.">
 <link rel="preload" href="fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><div class="wrap"><a class="brand" href="index.html"><i></i>Fragilia</a><a href="#mappa" aria-current="page">Mappa</a><a href="#elenco">Elenco</a><a href="note-legali.html">Note legali</a><span id="acct"></span></div></nav>
+<nav><div class="wrap"><a class="brand" href="index.html"><i></i>TAO<span>by Fragilia</span></a><a href="#mappa" aria-current="page">Mappa</a><a href="#elenco">Elenco</a><a href="note-legali.html">Note legali</a><span id="acct"></span></div></nav>
 
 <style>
 .kpi{display:flex;flex-wrap:wrap;gap:10px 40px;margin:22px 0 26px}
@@ -19,6 +19,15 @@
 .kpi div:first-child b{color:var(--accent)}
 </style>
 <header class="wrap">
+<figure class="exergo"><blockquote id="exergo">La grande Via è piana e facile.</blockquote><figcaption>Tao Te Ching</figcaption></figure>
+<script>
+/* esergo: una citazione diversa a ogni visita, mai la stessa della volta prima */
+{const Q = ["La grande Via è piana e facile.", "La Via del Cielo non ha favoritismi.", "La Via dell’Uomo non è come la Via del Cielo.",
+  "Il Tao è la via nascosta di tutte le cose.", "Una via che si può tracciare non è la Via costante.", "La via del saggio è agire senza nuocere."];
+ let last = -1; try { last = +localStorage.getItem("exergo"); } catch {}
+ let i = Math.floor(Math.random() * (Q.length - 1)); if (i >= last && last >= 0) i++;
+ document.getElementById("exergo").textContent = Q[i]; try { localStorage.setItem("exergo", i); } catch {}}
+</script>
 <h1>Strutture private per anziani e disabili in Campania</h1>
 <p class="lead">Le strutture sociali a gestione privata autorizzate dagli Ambiti territoriali: case albergo, comunità, gruppi appartamento e centri diurni. Cerca per qualsiasi dato e trova ogni struttura sulla mappa.</p>
 <div class="kpi" aria-live="polite"><div><b id="k-n">733</b><span>strutture</span></div><div><b id="k-a">521</b><span>solo autorizzate, a retta privata</span></div><div><b id="k-c">212</b><span>accreditate</span></div><div><b id="k-p">12.791</b><span>posti</span></div></div>

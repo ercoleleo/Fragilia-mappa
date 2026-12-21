@@ -25,12 +25,19 @@ button,input,select{font:inherit;color:inherit}
 nav{border-bottom:1px solid var(--rule)}
 nav .wrap{display:flex;align-items:center;gap:8px 28px;min-height:64px;flex-wrap:wrap}
 .brand{font-weight:800;font-size:19px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto;letter-spacing:-.01em}
+.brand span{font-weight:500;color:var(--soft);margin-left:-2px;letter-spacing:0}
 .brand i{width:10px;height:10px;border-radius:50%;background:var(--accent)}
 nav a:not(.brand){font-weight:700;text-decoration:none;padding:10px 0;position:relative}
 nav a:not(.brand)::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
 nav a:not(.brand):hover::after,nav a[aria-current]::after{transform:scaleX(1)}
 
 h1{font-size:clamp(30px,4vw,44px);line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:36px 0 12px}
+.exergo{margin:30px 0 0;max-width:62ch}
+.exergo blockquote{margin:0;font-size:clamp(17px,1.6vw,20px);line-height:1.4;font-style:italic;font-weight:500}
+.exergo blockquote::before{content:"«"}.exergo blockquote::after{content:"»"}
+.exergo figcaption{margin-top:4px;font-size:13px;color:var(--soft)}
+.exergo figcaption::before{content:"— "}
+.exergo+script+h1{margin-top:22px}
 h2{font-size:24px;font-weight:700;letter-spacing:-.01em;border-bottom:1px solid var(--line);padding-bottom:6px;margin:40px 0 14px}
 .lead{color:var(--soft);max-width:68ch;margin:0}
 .note{border-left:4px solid var(--accent);padding:4px 0 4px 18px;margin:20px 0}
@@ -41,7 +48,7 @@ h2{font-size:24px;font-weight:700;letter-spacing:-.01em;border-bottom:1px solid 
 @media (prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth}
 header>*{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
-header>:nth-child(2){animation-delay:.07s}header>:nth-child(3){animation-delay:.14s}
+header>h1{animation-delay:.08s}header>.lead{animation-delay:.14s}header>.kpi{animation-delay:.2s}header>#next{animation-delay:.26s}
 main{animation:fade .6s .2s ease both}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
