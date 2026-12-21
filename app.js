@@ -69,6 +69,7 @@ function apply(fit = true, intro = false) {
   $("count").textContent = res.length === 1 ? "1 struttura" : fmt(res.length) + " strutture";
   hotPin(-1);
   draw(true, intro);
+  if (detOpen && sel >= 0) { const st = det.scrollTop; det.innerHTML = detail(sel); det.scrollTop = st; }
   reveal(flip, intro);
   if (fit) fitTo(res.length && res.length < S.length ? res : null);
 }
@@ -207,9 +208,16 @@ function paint() {
   glab.style.setProperty("--sw", sw);
   glab.style.setProperty("--lz", Math.min(1, Math.max(0, (view.s - 2.6) / 1.8)));
 }
+// la regione può uscire dal riquadro fino al 30%: così anche la costa e i bordi arrivano al centro
+const PAD = .3;
 function clamp(s, x, y) {
   s = Math.min(60, Math.max(1, s));
-  return {s, x: Math.min(0, Math.max(W - W * s, x)), y: Math.min(0, Math.max(H - H * s, y))};
+  return {s, x: Math.min(W * PAD, Math.max(W - W * s - W * PAD, x)), y: Math.min(H * PAD, Math.max(H - H * s - H * PAD, y))};
+}
+// oltre il limite il trascinamento non si blocca: fa resistenza come un elastico
+function stretch(v, lo, hi, L) {
+  const band = d => L * (1 - 1 / (d / L * .55 + 1));
+  return v > hi ? hi + band(v - hi) : v < lo ? lo - band(lo - v) : v;
 }
 
 /* tre modi di muovere la mappa: salto, scivolata (rotella, pulsanti, inerzia) e volo (verso un punto lontano) */
@@ -267,8 +275,8 @@ svg.addEventListener("wheel", e => {
   zoomAt(Math.exp(-d * (e.ctrlKey ? .01 : .0025)), x, y);
 }, {passive: false});
 
-const pts = new Map(); let moved = 0, pinch = 0, pinched = false, trail = [];
-svg.addEventListener("pointerdown", e => { pts.set(e.pointerId, local(e)); moved = 0; trail = []; if (pts.size === 1) pinched = false; stop(); });
+const pts = new Map(); let moved = 0, pinch = 0, pinched = false, trail = [], raw = null;
+svg.addEventListener("pointerdown", e => { pts.set(e.pointerId, local(e)); moved = 0; trail = []; raw = null; if (pts.size === 1) pinched = false; stop(); });
 svg.addEventListener("pointermove", e => {
   if (!pts.has(e.pointerId)) return hover(e);
   const p = local(e), o = pts.get(e.pointerId); pts.set(e.pointerId, p);
@@ -276,7 +284,12 @@ svg.addEventListener("pointermove", e => {
   const dx = p[0] - o[0], dy = p[1] - o[1]; moved += Math.abs(dx) + Math.abs(dy);
   if (moved > 4) {
     if (!svg.classList.contains("drag")) { svg.setPointerCapture(e.pointerId); svg.classList.add("drag"); hideTip(); }
-    view = clamp(view.s, view.x + dx, view.y + dy); paint();
+    // la posizione "vera" segue il dito; quella mostrata cede oltre i bordi
+    raw ??= {x: view.x, y: view.y};
+    raw.x += dx; raw.y += dy;
+    const k = view.s;
+    view = {s: k, x: stretch(raw.x, W - W * k - W * PAD, W * PAD, W * .15), y: stretch(raw.y, H - H * k - H * PAD, H * PAD, H * .15)};
+    paint();
     trail.push({t: e.timeStamp, x: view.x, y: view.y});
     while (trail.length > 2 && e.timeStamp - trail[0].t > 100) trail.shift();
   }
@@ -290,8 +303,10 @@ svg.addEventListener("pointerup", e => {
   const tr = trail.filter(p => e.timeStamp - p.t < 100);
   if (dragged && !pinched && !pts.size && tr.length > 1) {
     const a = tr[0], b = tr.at(-1), dt = Math.max(16, e.timeStamp - a.t), vx = (b.x - a.x) / dt, vy = (b.y - a.y) / dt;
-    if (Math.hypot(vx, vy) > .05) glide({s: view.s, x: view.x + vx * 280, y: view.y + vy * 280}, 280);
+    if (Math.hypot(vx, vy) > .05) return glide({s: view.s, x: view.x + vx * 280, y: view.y + vy * 280}, 280);
   }
+  // lasciato oltre il bordo, torna dentro con una molla
+  if (dragged) { const c = clamp(view.s, view.x, view.y); if (c.x !== view.x || c.y !== view.y) glide(c, 140); }
 });
 svg.addEventListener("pointercancel", up);
 svg.addEventListener("pointerleave", hideTip);
@@ -352,67 +367,72 @@ function ripple(i) {
   }
 }
 
-/* ---------- selezione: scheda sulla mappa ed elenco ---------- */
-function detail(r) {
-  const ai = AREAS.indexOf(r.a);
-  const rows = [["Tipologia", r.t], ["Area", ALAB[ai]], ["Forma", r.f], ["Titolo", r.c], ["Posti", r.k],
-    ["Indirizzo", [r.ind, r.cap, r.m, r.p].filter(Boolean).join(", ")], ["Telefono", r.tel], ["Email", r.em],
-    ["Gestore", [r.g, r.gj].filter(Boolean).join(" · ")], ["P.IVA / C.F.", r.iva], ["PEC gestore", r.pec], ["Ambito", r.amb],
-    ["Provvedimento", r.dp], ["Scheda SIS", r.sis]].filter(x => x[1] !== "" && x[1] != null);
-  return `<button type="button" class="x" aria-label="Chiudi scheda">×</button><div class="nm">${esc(r.n)}</div><dl>${rows.map(([k, v]) => {
-    const tv = k === "Telefono" ? `<a href="tel:${esc(String(v).replace(/[^\d+]/g, ""))}">${esc(v)}</a>` : k === "Email" ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v);
-    return `<dt>${k}</dt><dd>${tv}</dd>`; }).join("")}</dl>`;
+/* ---------- selezione: scheda di dettaglio al posto dell'elenco ---------- */
+// la scheda prende il posto dell'elenco (che resta dov'era, sotto); sul telefono sale dal basso
+function detail(i) {
+  const r = S[i], ai = AREAS.indexOf(r.a), pos = res.indexOf(i);
+  const tel = r.tel ? r.tel.replace(/[^\d+]/g, "") : "";
+  const rows = [["Indirizzo", [r.ind, r.cap, r.m, r.p].filter(Boolean).join(", ")], ["Email", r.em], ["Gestore", [r.g, r.gj].filter(Boolean).join(" · ")],
+    ["P.IVA / C.F.", r.iva], ["PEC gestore", r.pec], ["Ambito", r.amb], ["Provvedimento", r.dp], ["Scheda SIS", r.sis]].filter(x => x[1]);
+  const near = S.map((s, j) => [j, Math.hypot(s.x - r.x, s.y - r.y)]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 5);
+  const auth = r.c === "Solo autorizzata";
+  return `<div class="dh"><button type="button" class="back">← Elenco</button>${pos >= 0 && res.length > 1 ? `<span class="nav"><button type="button" class="prev" aria-label="Struttura precedente">‹</button><span>${fmt(pos + 1)} di ${fmt(res.length)}</span><button type="button" class="next" aria-label="Struttura successiva">›</button></span>` : ""}<button type="button" class="x" aria-label="Chiudi scheda">×</button></div>
+<div class="dk"><i style="background:${ACOL[ai]}"></i>${ALAB[ai]} · ${esc(r.t)}</div>
+<h2 class="dn">${esc(r.n)}</h2>
+<p class="dm">${esc(r.m)} (${esc(PN[r.p] || r.p)})</p>
+<div class="facts"><div><b>${r.k || "–"}</b><span>posti</span></div><div><b>${esc(r.f)}</b><span>forma</span></div><div><b>${auth ? "Autorizzata" : "Accreditata"}</b><span>${auth ? "solo autorizzata, retta privata" : "titolo"}</span></div></div>
+${tel || r.em ? `<div class="acts">${tel ? `<a class="btn" href="tel:${esc(tel)}">Chiama ${esc(r.tel)}</a>` : ""}${r.em ? `<a class="btn alt" href="mailto:${esc(r.em)}">Scrivi una email</a>` : ""}</div>` : ""}
+<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${k === "Email" ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</dd>`).join("")}</dl>
+<div class="nearw"><h3>Nei dintorni</h3><ul class="near">${near.map(([j, d]) => { const s = S[j], a = AREAS.indexOf(s.a); return `<li data-i="${j}"><i style="background:${ACOL[a]}"></i><span class="nn">${esc(s.n)}</span><small>${d < .5 ? "stesso comune" : esc(s.m)}</small></li>`; }).join("")}</ul></div>`;
 }
-/* la scheda nasce dal punto; se è già aperta cambia contenuto senza scatti; sul telefono sale dal basso */
-const pop = $("pop");
-let popOpen = false;
-function openPop(r, at) {
-  const was = popOpen, h0 = was ? pop.offsetHeight : 0;
-  gsap.killTweensOf(pop); gsap.set(pop, {clearProps: "all"});
-  pop.innerHTML = detail(r); pop.hidden = false; popOpen = true;
+const det = $("det"), side = $("elenco");
+let detOpen = false;
+function openDet(i) {
+  const was = detOpen;
+  gsap.killTweensOf([det, side]);
+  det.innerHTML = detail(i); det.hidden = false; det.scrollTop = 0; detOpen = true;
+  if (!mobile.matches) { side.inert = true; gsap.to(side, {opacity: 0, x: -14, duration: D(.25), ease: "power2.in"}); }
   if (calm.matches) return;
-  if (was) {
-    gsap.from(pop, {height: h0, duration: .3, ease: "power2.out", clearProps: "height"});
-    gsap.from(pop.children, {opacity: 0, y: 4, duration: .25, stagger: .03, ease: "power2.out", clearProps: "opacity,transform"});
-  } else if (mobile.matches) {
-    gsap.from(pop, {yPercent: 100, duration: .42, ease: "power3.out", clearProps: "transform"});
-  } else {
-    const b = pop.getBoundingClientRect();
-    gsap.set(pop, {transformOrigin: `${at.left + at.width / 2 - b.left}px ${at.top + at.height / 2 - b.top}px`});
-    gsap.from(pop, {scale: .3, opacity: 0, duration: .4, ease: "power3.out", clearProps: "transform,opacity,transformOrigin"});
+  const parts = det.querySelectorAll(".dk,.dn,.dm,.facts,.acts,dl,.nearw");
+  if (was) { gsap.from(parts, {opacity: 0, y: 6, duration: .3, stagger: .03, ease: "power2.out", clearProps: "opacity,transform"}); return; }
+  if (mobile.matches) gsap.from(det, {yPercent: 100, duration: .42, ease: "power3.out", clearProps: "transform"});
+  else {
+    gsap.set(det, {clearProps: "all"});
+    gsap.from(det, {opacity: 0, x: 24, duration: .4, delay: .08, ease: "power3.out", clearProps: "opacity,transform"});
+    gsap.from(parts, {opacity: 0, y: 8, duration: .35, delay: .14, stagger: .035, ease: "power2.out", clearProps: "opacity,transform"});
   }
 }
-function closePop() {
-  if (!popOpen) return;
-  popOpen = false;
-  gsap.killTweensOf(pop);
-  const done = () => { if (!popOpen) { pop.hidden = true; gsap.set(pop, {clearProps: "all"}); } };
-  if (calm.matches) return done();
-  gsap.to(pop, mobile.matches ? {yPercent: 100, duration: .28, ease: "power2.in", onComplete: done}
-    : {opacity: 0, scale: .96, y: 6, duration: .18, ease: "power2.in", onComplete: done});
+function closeDet() {
+  if (!detOpen) return;
+  detOpen = false; side.inert = false;
+  gsap.killTweensOf([det, side]);
+  const done = () => { if (!detOpen) { det.hidden = true; gsap.set(det, {clearProps: "all"}); } };
+  gsap.to(side, {opacity: 1, x: 0, duration: D(.35), delay: D(.08), ease: "power2.out", clearProps: "opacity,transform"});
+  gsap.to(det, mobile.matches ? {yPercent: 100, duration: D(.28), ease: "power2.in", onComplete: done} : {opacity: 0, x: 24, duration: D(.22), ease: "power2.in", onComplete: done});
 }
 function select(i, from) {
   if (sel >= 0) S[sel]._el.classList.remove("sel");
   sel = i; const r = S[i], e = r._el;
   gpin.appendChild(e); e.getBoundingClientRect(); e.classList.add("sel");
   document.querySelectorAll("#list li.sel").forEach(e => e.classList.remove("sel"));
-  let pos = res.indexOf(i);
-  if (pos >= shown) { shown = Math.ceil((pos + 1) / PAGE) * PAGE; draw(true); }
-  const li = $("list").querySelector(`li[data-i="${i}"]`);
-  li?.classList.add("sel");
-  if (from === "map") {
-    openPop(r, e.getBoundingClientRect()); ripple(i);
-    li?.scrollIntoView({block: "nearest", behavior: calm.matches ? "auto" : "smooth"});
-  } else {
-    const s = Math.max(view.s, 6);
-    flyTo({s, x: W / 2 - r.x * s, y: H / 2 - r.y * s}, () => ripple(i));
-    if (mobile.matches) $("mappa").scrollIntoView({behavior: calm.matches ? "auto" : "smooth"});
-    const b = $("mapwrap").getBoundingClientRect();
-    openPop(r, {left: b.left + b.width / 2, top: b.top + b.height / 2, width: 0, height: 0});
-  }
+  $("list").querySelector(`li[data-i="${i}"]`)?.classList.add("sel");
+  openDet(i);
+  if (from === "map") return ripple(i);
+  const s = Math.max(view.s, 6);
+  flyTo({s, x: W / 2 - r.x * s, y: H / 2 - r.y * s}, () => ripple(i));
+  if (from === "list" && mobile.matches) $("mappa").scrollIntoView({behavior: calm.matches ? "auto" : "smooth"});
 }
-function unselect() { if (sel >= 0) S[sel]._el.classList.remove("sel"); sel = -1; closePop(); document.querySelectorAll("#list li.sel").forEach(e => e.classList.remove("sel")); }
-pop.addEventListener("click", e => { if (e.target.closest(".x")) unselect(); });
+// frecce: si scorre tra i risultati senza tornare all'elenco
+function step(d) { const p = res.indexOf(sel); if (p >= 0 && res.length > 1) select(res[(p + d + res.length) % res.length], "step"); }
+function unselect() { if (sel >= 0) S[sel]._el.classList.remove("sel"); sel = -1; closeDet(); document.querySelectorAll("#list li.sel").forEach(e => e.classList.remove("sel")); }
+det.addEventListener("click", e => {
+  if (e.target.closest(".x,.back")) return unselect();
+  if (e.target.closest(".prev")) return step(-1);
+  if (e.target.closest(".next")) return step(1);
+  const li = e.target.closest(".near li[data-i]"); if (li) select(+li.dataset.i, "near");
+});
+det.addEventListener("pointerover", e => { if (e.pointerType === "mouse") { const li = e.target.closest(".near li[data-i]"); hotPin(li ? +li.dataset.i : -1); } });
+det.addEventListener("pointerleave", () => hotPin(-1));
 
 /* ---------- eventi ---------- */
 $("q").addEventListener("input", () => { act = -1; apply(); suggest(); });
@@ -424,7 +444,12 @@ $("q").addEventListener("keydown", e => {
   else if (e.key === "Enter") { e.preventDefault(); act >= 0 ? pick(act) : closeSug(); }
   else if (e.key === "Escape") { e.preventDefault(); closeSug(); }
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && popOpen) unselect(); });
+document.addEventListener("keydown", e => {
+  if (!detOpen || e.defaultPrevented || e.target.closest("input,select,textarea")) return;
+  if (e.key === "Escape") unselect();
+  else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key === "ArrowRight") step(1);
+});
 $("sug").addEventListener("pointerdown", e => { const li = e.target.closest("[data-n]"); if (li) { e.preventDefault(); pick(+li.dataset.n); } });
 $("sug").addEventListener("pointerover", e => { const li = e.target.closest("[role=option]"); if (li) hbar(li, true); });
 $("sug").addEventListener("pointerleave", () => hbar(act >= 0 ? $("sg" + act) : null, true));
