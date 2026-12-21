@@ -12,6 +12,7 @@ della Regione Campania (dati al 28/02/2026).
 | `note-legali.html` | Note legali e privacy (bozza da completare e far verificare) |
 | `strutture.json` | Le 733 strutture con coordinate sulla mappa |
 | `campania.json` | Confini di comuni e province, già proiettati |
+| `vendor/` | [GSAP](https://gsap.com) 3.15.1 con i plugin Flip e DrawSVG, per le animazioni (licenza GreenSock, gratuita), ospitato qui come il carattere |
 | `fonts/` | Carattere Inter (SIL Open Font License), ospitato qui per non chiamare Google |
 | `dati/strutture_campania.xlsx` | Lo stesso elenco in foglio di calcolo, con riepilogo e note |
 | `dati/fonti/` | I PDF originali pubblicati dalla Regione |
