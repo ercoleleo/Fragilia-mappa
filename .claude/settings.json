@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./vendor/**)",
+      "Read(./fonts/**)",
+      "Read(./dati/fonti/**/*.pdf)",
+      "Read(./dati/**/*.xlsx)",
+      "Read(./strutture.json)",
+      "Read(./campania.json)",
+      "Read(./dati/dirette-private.json)",
+      "Read(./**/*.png)",
+      "Read(./**/*.woff2)"
+    ]
+  }
+}
