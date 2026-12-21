@@ -58,15 +58,15 @@ header{position:relative}
 .tao:hover .halo::after{opacity:1}
 .tao:hover img{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 14px #fff)}
 /* nuvoletta del pensiero, come una finestra di dialogo da gioco a pixel */
-.tao .say{position:absolute;z-index:2;right:calc(100% + 30px);top:4px;padding:9px 13px 10px;background:#000;color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px #000,4px 4px 0 2px rgb(0 0 0/.18);
+.tao .say{position:absolute;z-index:2;right:calc(100% + 44px);top:4px;padding:9px 13px 10px;background:#000;color:#fff;border:3px solid #fff;box-shadow:0 0 0 2px #000,4px 4px 0 2px rgb(0 0 0/.18);
   font:700 16px/1.2 ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;letter-spacing:.02em;white-space:nowrap;-webkit-font-smoothing:none;
   opacity:0;transform:translate(6px,4px);transition:opacity .2s steps(3),transform .2s steps(3);pointer-events:none}
 .tao .say .txt{display:inline-block}
 .tao .say i{position:absolute;background:#000;border:2px solid #fff;box-shadow:0 0 0 2px #000}
-.tao .say .d1{width:12px;height:12px;right:-21px;top:30px}
-.tao .say .d2{width:7px;height:7px;right:-33px;top:45px}
+.tao .say .d1{width:12px;height:12px;right:-23px;top:30px}
+.tao .say .d2{width:7px;height:7px;right:-38px;top:46px}
 .tao.talk .say{opacity:1;transform:none}
-@media(max-width:720px){.tao .say{font-size:14px;right:calc(100% + 22px);top:-4px}.tao .say .d1{width:9px;height:9px;right:-17px;top:24px}.tao .say .d2{width:5px;height:5px;right:-26px;top:36px}}
+@media(max-width:720px){.tao .say{font-size:14px;right:calc(100% + 32px);top:-4px}.tao .say .d1{width:9px;height:9px;right:-18px;top:24px}.tao .say .d2{width:5px;height:5px;right:-29px;top:36px}}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-9px) rotate(1.5deg)}}
 @keyframes breathe{0%,100%{scale:1}50%{scale:1.04}}
 @keyframes shade{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.7);opacity:.55}}
