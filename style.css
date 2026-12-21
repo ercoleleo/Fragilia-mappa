@@ -5,11 +5,11 @@
 @font-face{font-family:"Inter";font-weight:800;font-display:swap;src:url(fonts/inter-latin-800-normal.woff2) format("woff2")}
 
 :root{color-scheme:light dark;
-/* carta e inchiostro: fondo bianco caldo, testo quasi nero; il colore è riservato ai dati */
---bg:light-dark(#f7f5f0,#141312);--ink:light-dark(#161616,#ece9e2);--soft:light-dark(#67635b,#a39e94);
---line:light-dark(#e5e1d7,#2b2926);--rule:light-dark(#161616,#ece9e2);--tint:light-dark(#efece4,#1d1c1a);
---accent:var(--ink);--mark:light-dark(#f2e5ab,#4a4122);--ring:light-dark(rgb(22 22 22/.12),rgb(236 233 226/.2));
---sea:light-dark(#ebe7de,#191816);--land:light-dark(#fcfbf8,#22201d);--border:light-dark(#dcd7cc,#35322d);
+/* bianco e nero: fondo quasi bianco, testo nero; il colore è riservato ai dati */
+--bg:light-dark(#fcfcfb,#141312);--ink:light-dark(#000000,#ece9e2);--soft:light-dark(#5e5e5c,#a39e94);
+--line:light-dark(#e8e8e5,#2b2926);--rule:light-dark(#000000,#ece9e2);--tint:light-dark(#f2f2ef,#1d1c1a);
+--accent:var(--ink);--mark:light-dark(#f2e5ab,#4a4122);--ring:light-dark(rgb(0 0 0/.12),rgb(236 233 226/.2));
+--sea:light-dark(#efefec,#191816);--land:light-dark(#ffffff,#22201d);--border:light-dark(#dededa,#35322d);
 /* aree: blu, terracotta, ocra, verde; verificate per daltonismo su tutte le coppie, in chiaro e in scuro */
 --a0:light-dark(#2f6db3,#4f86d6);--a1:light-dark(#c4532f,#d65a4a);--a2:light-dark(#d6a12b,#c29530);--a3:light-dark(#2f8f6a,#35a07f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
