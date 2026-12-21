@@ -483,7 +483,9 @@ window.Fragilia = {hooks, get S() { return S; }, get sel() { return sel; }, get 
 addEventListener("claude:export", e => e.detail.setRows("#list", res.map(i => Object.fromEntries(COLS.map(c => [c[0], String(S[i][c[1]] ?? "")])))));
 
 /* ---------- caricamento ---------- */
-Promise.all(["campania.json", "strutture.json"].map(u => fetch(u).then(r => { if (!r.ok) throw r.status; return r.json(); }))).then(([m, d]) => {
+// i dati prendono la stessa versione di app.js (?v=...), così dopo ogni pubblicazione il browser non usa la copia vecchia
+const V = (document.currentScript?.src.match(/[?&]v=(\d+)/) || [])[1];
+Promise.all(["campania.json", "strutture.json"].map(u => fetch(V ? `${u}?v=${V}` : u).then(r => { if (!r.ok) throw r.status; return r.json(); }))).then(([m, d]) => {
   M = m; S = d;
   $("gcom").innerHTML = M.comuni.map((p, i) => `<path class="com" data-m="${esc(M.cn[i])}" d="${p}"/>`).join("");
   $("gprv").innerHTML = Object.values(M.prov).map(p => `<path class="prv" d="${p}"/>`).join("");
