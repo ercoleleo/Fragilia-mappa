@@ -14,6 +14,8 @@ const D = s => calm.matches ? 0 : s; // durate GSAP: zero se l'utente preferisce
 gsap.registerPlugin(Flip, DrawSVGPlugin);
 
 let S = [], M = null, res = [], shown = PAGE, sel = -1, words = [];
+// punti di aggancio per collab.js (note e appuntamenti condivisi)
+const hooks = {};
 const on = new Set(AREAS);
 let view = {s: 1, x: 0, y: 0};
 
@@ -53,7 +55,7 @@ function apply(fit = true, intro = false) {
   const flip = []; // punti che compaiono o spariscono
   S.forEach((r, i) => {
     const ok = on.has(r.a) && (!F.t || r.t === F.t) && (!F.f || r.f === F.f) && (!F.c || r.c === F.c) && (!F.p || r.p === F.p)
-      && (!F.m || r.m === F.m) && (!F.k || r.k >= F.k) && words.every(w => r._s.includes(w));
+      && (!F.m || r.m === F.m) && (!F.k || r.k >= F.k) && words.every(w => r._s.includes(w)) && (!hooks.filter || hooks.filter(r));
     if (r._el.classList.contains("off") === ok) flip.push(i);
     if (ok) res.push(i);
   });
@@ -69,7 +71,7 @@ function apply(fit = true, intro = false) {
   $("count").textContent = res.length === 1 ? "1 struttura" : fmt(res.length) + " strutture";
   hotPin(-1);
   draw(true, intro);
-  if (detOpen && sel >= 0) { const st = det.scrollTop; det.innerHTML = detail(sel); det.scrollTop = st; }
+  if (detOpen && sel >= 0) { const st = det.scrollTop; det.innerHTML = detail(sel); hooks.detail?.(det.querySelector(".cx"), S[sel]); det.scrollTop = st; }
   reveal(flip, intro);
   if (fit) fitTo(res.length && res.length < S.length ? res : null);
 }
@@ -118,7 +120,7 @@ function card(i) {
   const tel = r.tel ? `<a href="tel:${esc(r.tel.replace(/[^\d+]/g, ""))}">${hl(r.tel)}</a>` : "";
   const em = r.em ? `<a href="mailto:${esc(r.em)}">${hl(r.em)}</a>` : "";
   return `<li data-i="${i}" data-flip-id="${i}"><div class="nm">${hl(r.n)}</div>
-<div class="meta"><span><i style="background:${ACOL[ai]}"></i>${hl(r.t)} · ${ALAB[ai]}</span><span>${hl(r.m)} (${esc(r.p)})</span>${r.k ? `<span>${r.k} posti</span>` : ""}<span class="tag${r.c === "Solo autorizzata" ? " p" : ""}">${esc(r.c)}</span>${r.f === "Diurno" ? '<span class="tag">Diurno</span>' : ""}</div>
+<div class="meta"><span><i style="background:${ACOL[ai]}"></i>${hl(r.t)} · ${ALAB[ai]}</span><span>${hl(r.m)} (${esc(r.p)})</span>${r.k ? `<span>${r.k} posti</span>` : ""}<span class="tag${r.c === "Solo autorizzata" ? " p" : ""}">${esc(r.c)}</span>${r.f === "Diurno" ? '<span class="tag">Diurno</span>' : ""}<span class="xs" data-sis="${esc(r.sis)}">${hooks.tag ? hooks.tag(r) : ""}</span></div>
 ${tel || em ? `<div class="ct">${[tel, em].filter(Boolean).join(" · ")}</div>` : ""}</li>`;
 }
 function entrance(els, delay = 0) {
@@ -383,6 +385,7 @@ function detail(i) {
 <div class="facts"><div><b>${r.k || "–"}</b><span>posti</span></div><div><b>${esc(r.f)}</b><span>forma</span></div><div><b>${auth ? "Autorizzata" : "Accreditata"}</b><span>${auth ? "solo autorizzata, retta privata" : "titolo"}</span></div></div>
 ${tel || r.em ? `<div class="acts">${tel ? `<a class="btn" href="tel:${esc(tel)}">Chiama ${esc(r.tel)}</a>` : ""}${r.em ? `<a class="btn alt" href="mailto:${esc(r.em)}">Scrivi una email</a>` : ""}</div>` : ""}
 <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${k === "Email" ? `<a href="mailto:${esc(v)}">${esc(v)}</a>` : esc(v)}</dd>`).join("")}</dl>
+<div class="cx" data-sis="${esc(r.sis)}"></div>
 <div class="nearw"><h3>Nei dintorni</h3><ul class="near">${near.map(([j, d]) => { const s = S[j], a = AREAS.indexOf(s.a); return `<li data-i="${j}"><i style="background:${ACOL[a]}"></i><span class="nn">${esc(s.n)}</span><small>${d < .5 ? "stesso comune" : esc(s.m)}</small></li>`; }).join("")}</ul></div>`;
 }
 const det = $("det"), side = $("elenco");
@@ -391,9 +394,10 @@ function openDet(i) {
   const was = detOpen;
   gsap.killTweensOf([det, side]);
   det.innerHTML = detail(i); det.hidden = false; det.scrollTop = 0; detOpen = true;
+  hooks.detail?.(det.querySelector(".cx"), S[i]);
   if (!mobile.matches) { side.inert = true; gsap.to(side, {opacity: 0, x: -14, duration: D(.25), ease: "power2.in"}); }
   if (calm.matches) return;
-  const parts = det.querySelectorAll(".dk,.dn,.dm,.facts,.acts,dl,.nearw");
+  const parts = det.querySelectorAll(".dk,.dn,.dm,.facts,.acts,dl,.cx,.nearw");
   if (was) { gsap.from(parts, {opacity: 0, y: 6, duration: .3, stagger: .03, ease: "power2.out", clearProps: "opacity,transform"}); return; }
   if (mobile.matches) gsap.from(det, {yPercent: 100, duration: .42, ease: "power3.out", clearProps: "transform"});
   else {
@@ -471,8 +475,9 @@ $("copy").onclick = async () => {
   const txt = [COLS.map(c => c[0]).join("\t"), ...res.map(i => COLS.map(c => String(S[i][c[1]] ?? "")).join("\t"))].join("\n");
   const b = $("copy");
   try { await navigator.clipboard.writeText(txt); b.textContent = "Copiato"; } catch { b.textContent = "Copia non riuscita"; }
-  setTimeout(() => b.textContent = "Copia risultati", 2000);
+  setTimeout(() => b.textContent = "Copia", 2000);
 };
+window.Fragilia = {hooks, get S() { return S; }, get sel() { return sel; }, get open() { return detOpen; }, select, apply};
 addEventListener("claude:export", e => e.detail.setRows("#list", res.map(i => Object.fromEntries(COLS.map(c => [c[0], String(S[i][c[1]] ?? "")])))));
 
 /* ---------- caricamento ---------- */
@@ -498,6 +503,7 @@ Promise.all(["campania.json", "strutture.json"].map(u => fetch(u).then(r => { if
   const intro = !calm.matches;
   if (intro) { ["k-n", "k-a", "k-c", "k-p"].forEach(id => cur[id] = 0); gsap.set(["#gcom", "#glab"], {opacity: 0}); }
   apply(false, intro);
+  hooks.ready?.();
   if (intro) {
     gsap.to("#gcom", {opacity: 1, duration: .9, ease: "power1.out", clearProps: "opacity"});
     gsap.from(".prv", {drawSVG: 0, duration: 1.5, ease: "power2.inOut", stagger: .12});

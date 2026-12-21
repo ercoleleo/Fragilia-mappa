@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<nav><div class="wrap"><a class="brand" href="index.html"><i></i>Fragilia</a><a href="#mappa" aria-current="page">Mappa</a><a href="#elenco">Elenco</a><a href="note-legali.html">Note legali</a></div></nav>
+<nav><div class="wrap"><a class="brand" href="index.html"><i></i>Fragilia</a><a href="#mappa" aria-current="page">Mappa</a><a href="#elenco">Elenco</a><a href="note-legali.html">Note legali</a><span id="acct"></span></div></nav>
 
 <style>
 .kpi{display:flex;flex-wrap:wrap;gap:10px 40px;margin:22px 0 26px}
@@ -22,6 +22,7 @@
 <h1>Strutture private per anziani e disabili in Campania</h1>
 <p class="lead">Le strutture sociali a gestione privata autorizzate dagli Ambiti territoriali: case albergo, comunità, gruppi appartamento e centri diurni. Cerca per qualsiasi dato e trova ogni struttura sulla mappa.</p>
 <div class="kpi" aria-live="polite"><div><b id="k-n">733</b><span>strutture</span></div><div><b id="k-a">521</b><span>solo autorizzate, a retta privata</span></div><div><b id="k-c">212</b><span>accreditate</span></div><div><b id="k-p">12.791</b><span>posti</span></div></div>
+<section id="next" hidden aria-label="Prossimi appuntamenti"></section>
 </header>
 
 <style>
@@ -84,6 +85,70 @@ main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;a
 .near .nn{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .near small{flex:none;margin-left:auto;padding-left:8px;color:var(--soft);white-space:nowrap;font-size:12px}
 @media(max-width:920px){#mappa,#elenco{grid-column:1;grid-row:auto}#det{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:64vh;border-radius:14px 14px 0 0;border-width:1px 0 0;padding:6px 16px max(18px,env(safe-area-inset-bottom));z-index:20;box-shadow:0 -10px 30px rgb(0 0 0/.14)}#det::before{content:"";display:block;width:36px;height:4px;margin:4px auto 6px;border-radius:2px;background:var(--border)}}
+/* stati: anelli neri e grigi, per non confondersi con i colori delle aree */
+.pin.x-da_contattare{stroke:var(--soft);stroke-width:2}
+.pin.x-contattata{stroke:var(--ink);stroke-width:2}
+.pin.x-visita_fissata{stroke:var(--ink);stroke-width:3.5}
+.pin.x-scartata:not(.off){opacity:.3}
+.xt{font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid var(--rule)}
+.xt.x-visita_fissata{background:var(--ink);color:var(--bg)}
+.xt.x-da_contattare,.xt.x-scartata{border-color:var(--border);color:var(--soft)}
+.cx{border-top:1px solid var(--line);margin-top:20px}
+.cx h3 small{font-weight:500;text-transform:none;letter-spacing:0}
+.cx-off{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:14px 0 0;font-size:14px;color:var(--soft)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{min-height:40px;border:0;border-left:1px solid var(--border);background:var(--bg);font-size:13px;font-weight:600;cursor:pointer;padding:4px 6px;transition:background .15s,color .15s}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:var(--tint)}
+.seg button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:520px){.seg{grid-template-columns:repeat(2,minmax(0,1fr))}.seg button:nth-child(3){border-left:0}.seg button:nth-child(n+3){border-top:1px solid var(--border)}}
+.nf{display:flex;flex-direction:column;gap:8px}
+.nf textarea,.apf input,.apf select,#login input{width:100%;border:1px solid var(--border);border-radius:6px;padding:10px 12px;background:var(--bg);font-size:15px;font-weight:500;resize:vertical}
+.apf input,.apf select{height:42px;padding:0 10px}
+.nf textarea:focus,.apf :is(input,select):focus,#login input:focus{outline:0;border-color:var(--rule);box-shadow:0 0 0 4px var(--ring)}
+.nf .btn{align-self:flex-end;cursor:pointer}
+.tl{list-style:none;margin:14px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 14px}
+.tl li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.tm{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:8px}
+.tm b{color:var(--ink)}
+.tm .lnk{margin-left:auto;padding:0;font-size:12px;color:var(--soft)}
+.tl p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty-n{color:var(--soft);font-size:14px}
+.ap{list-style:none;margin:0 0 8px;padding:0}
+.ap li{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.ap li.past{opacity:.55}
+.ap p{margin:2px 0;font-size:14px}
+.ap small{color:var(--soft);font-size:12px}
+.apx{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700}
+.apx .lnk{padding:0;font-size:13px}
+.newap summary{cursor:pointer;font-weight:700;padding:8px 0;list-style:none}
+.newap summary::-webkit-details-marker{display:none}
+.apf{display:flex;flex-direction:column;gap:10px;padding:6px 0 4px}
+.apf label,#login label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row label{flex:1 1 110px}
+.row label:has([type=date]){flex-basis:160px}
+.row.end{justify-content:flex-end;align-items:center}
+.apf .btn{cursor:pointer}
+.err{color:#b3261e;font-size:13px;font-weight:600}
+#next{margin:0 0 26px}
+#next h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);border:0;padding:0;margin:0 0 8px}
+#next ol{list-style:none;margin:0;padding:0 0 4px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+#next li{flex:0 0 min(260px,80vw);scroll-snap-align:start}
+#next button{width:100%;height:100%;text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+#next button:hover{border-color:var(--rule);background:var(--tint)}
+#next b{font-size:13px}
+#next .nm{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#next small{color:var(--soft);font-size:12px}
+#acct{display:flex;align-items:center;gap:10px;font-size:14px}
+#acct .me{color:var(--soft);font-weight:600}
+#acct .lnk{font-size:15px}
+#login{border:1px solid var(--border);border-radius:12px;padding:22px 24px;width:min(420px,calc(100vw - 32px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.18)}
+#login::backdrop{background:rgb(0 0 0/.25)}
+#login h2{margin:0 0 6px;border:0;padding:0}
+#login p{color:var(--soft);font-size:14px}
+#login .msg{min-height:1.4em;color:var(--ink);font-weight:600}
 .mapnote{font-size:13px;color:var(--soft);margin:8px 2px 0}
 dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:10px 0 0;font-size:14px}
 dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
@@ -158,7 +223,8 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 </div>
 <div class="bar"><span class="n" id="count">Caricamento…</span>
 <select id="f-s" aria-label="Ordina"><option value="">Ordine regionale</option><option value="n">Per nome</option><option value="m">Per comune</option><option value="k">Per posti</option></select>
-<button type="button" class="lnk" id="copy">Copia risultati</button><button type="button" class="lnk" id="reset">Azzera</button></div>
+<select id="f-x" aria-label="Filtra per stato" hidden><option value="">Tutti gli stati</option><option value="note">Con note</option><option value="da_contattare">Da contattare</option><option value="contattata">Contattate</option><option value="visita_fissata">Visita fissata</option><option value="scartata">Scartate</option><option value="nessuno">Senza stato</option></select>
+<button type="button" class="lnk" id="copy" title="Copia i risultati negli appunti">Copia</button><button type="button" class="lnk" id="reset">Azzera</button></div>
 <ul id="list"></ul>
 <button type="button" id="more" hidden></button>
 <p class="src">Fonte: Regione Campania, <a href="https://www.regione.campania.it/aree-tematiche/politiche-sociali/servizi-residenziali-semi-residenziali">elenchi dei servizi residenziali e semiresidenziali autorizzati o accreditati dagli Ambiti territoriali</a>, dati al 28/02/2026. Confini comunali: <a href="https://github.com/openpolis/geojson-italy">openpolis</a>. Escluse le strutture a gestione pubblica diretta, le RSA e i centri diurni sociosanitari autorizzati dalle ASL. <a href="note-legali.html">Note legali e privacy</a>.</p>
@@ -168,6 +234,11 @@ mark{background:var(--mark);color:inherit;border-radius:2px;padding:0 1px}
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/Flip.min.js"></script>
 <script src="vendor/DrawSVGPlugin.min.js"></script>
+<dialog id="login"><form method="dialog"><h2>Accedi</h2><p>Note e appuntamenti sono condivisi tra le persone abilitate. Ti mandiamo un link di accesso per email.</p>
+<label>Email<input type="email" required autocomplete="email" placeholder="nome@esempio.it"></label><p class="msg" aria-live="polite"></p>
+<div class="row end"><button type="submit" value="annulla" formnovalidate class="lnk">Annulla</button><button type="submit" class="btn">Inviami il link</button></div></form></dialog>
 <script src="app.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="collab.js"></script>
 </body>
 </html>

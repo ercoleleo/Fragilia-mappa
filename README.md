@@ -9,6 +9,8 @@ della Regione Campania (dati al 28/02/2026).
 | Percorso | Contenuto |
 | --- | --- |
 | `index.html`, `app.js`, `style.css` | La pagina: ricerca istantanea con suggerimenti, filtri, mappa interattiva |
+| `collab.js` | Note, stati e appuntamenti condivisi tra le persone abilitate (Supabase): accesso con link via email, aggiornamenti in tempo reale, link a Google Calendar e file `.ics` |
+| `supabase/schema.sql` | Tabelle e regole di accesso da eseguire una volta in Supabase; la lista `membri` decide chi può leggere e scrivere |
 | `note-legali.html` | Note legali e privacy (bozza da completare e far verificare) |
 | `strutture.json` | Le 733 strutture con coordinate sulla mappa |
 | `campania.json` | Confini di comuni e province, già proiettati |
